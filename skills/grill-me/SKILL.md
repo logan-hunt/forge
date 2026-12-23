@@ -1,9 +1,10 @@
 ---
-name: grilling
-description: Interview the user relentlessly about a plan, decision or idea until every branch of the design tree is resolved. Use for /grilling, "grill me", "grill this plan", or when the user wants to stress-test their thinking.
+name: grill-me
+description: Interview the user about a plan or decision in dependency order and return a confirmed brief. Use for /grill-me or “grill this plan.” Record glossary terms and architectural decisions when requested.
+disable-model-invocation: true
 ---
 
-# Grilling
+# Grill me
 
 Interview the user relentlessly until you reach a shared understanding. Map the subject as a **design tree**: each decision branches into the decisions that depend on it.
 
@@ -43,7 +44,7 @@ You find the facts. Do not ask the user for anything you can look up in the code
 
 When a frontier question needs a fact, find it before you ask the questions that depend on it. Ask the rest of the frontier now. Delegate the search only under the active [Forge mode](../forge/SKILL.md#lite-standard-and-max) rules.
 
-The user makes the decisions. Put each decision to the user and wait.
+The user makes the decisions. Put each decision to the user and wait. When the user requests project records or the invoking workflow authorizes them, follow [domain-modeling](../domain-modeling/SKILL.md) as each term or decision settles.
 
 ## Done
 
@@ -58,6 +59,6 @@ Then write the brief in the conversation, in the form [brainstorm](../brainstorm
 - **Still open:** what the plan must settle, and anything you assumed.
 - **Proof:** how we will know it worked.
 
-Mark each line as stated by the user or assumed by you. Write no file unless the user asks for one.
+Mark each line as stated by the user or assumed by you. Keep the brief in chat.
 
-Ask the user to confirm that the brief is the shared understanding. Do not act on it before that. Answers to these questions are not approval of a plan. If the user asked only for a grilling, stop at the confirmed brief. Otherwise continue into the [Forge plan step](../forge/SKILL.md#required-workflow) with the brief as its input. [to-spec](../to-spec/SKILL.md) can publish a confirmed brief as a spec.
+Ask the user to confirm that the brief is the shared understanding. Do not act on it before that. Answers to these questions are not approval of a plan. If the user asked only for the interview, stop at the confirmed brief. Otherwise continue into the [Forge plan step](../forge/SKILL.md#required-workflow) with the brief as its input. [to-spec](../to-spec/SKILL.md) can publish a confirmed brief as a spec.

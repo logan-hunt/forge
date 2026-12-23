@@ -51,14 +51,58 @@ class SetupTests(unittest.TestCase):
                 self.assertFalse((root / '.agents').exists())
                 activation.activate(PACKAGE, root, apply=True)
                 self.assertEqual(activation.activate(PACKAGE, root, apply=True), [])
-                for host in ('agents', 'claude', 'cursor'):
-                    link = root / f'.{host}/skills/forge'
-                    self.assertEqual(link.resolve(), PACKAGE / 'skills/forge')
+                bundle = root / '.claude/skills/forge-plugin'
+                self.assertTrue(bundle.is_symlink())
+                self.assertEqual(bundle.resolve(strict=True), PACKAGE)
+                for host in ('agents', 'cursor'):
+                    for manifest in (PACKAGE / 'skills').glob('*/SKILL.md'):
+                        link = root / f'.{host}/skills' / manifest.parent.name
+                        self.assertTrue(link.is_symlink())
+                        self.assertEqual(link.resolve(strict=True), manifest.parent)
                 self.assertFalse((root / '.codex/hooks.json').exists())
                 self.assertFalse((root / '.claude/settings.json').exists())
                 activation.activate(PACKAGE, root, apply=True, remove=True)
                 self.assertFalse((root / '.agents/skills/forge').exists())
+                self.assertFalse(bundle.is_symlink())
                 self.assertEqual((root / 'AGENTS.md').read_text(), 'owned instructions')
+
+    def test_claude_migration_keeps_owned_skills_until_the_plugin_can_be_linked(self):
+        claude = self.home / '.claude/skills'
+        claude.mkdir(parents=True)
+        legacy = claude / 'forge'
+        legacy.symlink_to(PACKAGE / 'skills/forge')
+        personal = claude / 'ponytail'
+        personal.mkdir()
+        bundle = claude / 'forge-plugin'
+        bundle.mkdir()
+
+        with self.assertRaisesRegex(ValueError, 'Collision'):
+            activation.activate(PACKAGE, self.home, apply=True, hosts=['claude'])
+        self.assertTrue(legacy.is_symlink())
+        bundle.rmdir()
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            activation.activate(PACKAGE, self.home, apply=True, hosts=['claude'])
+            self.assertEqual(activation.activate(PACKAGE, self.home, hosts=['claude']), [])
+            self.assertEqual(bundle.resolve(strict=True), PACKAGE)
+            self.assertFalse(legacy.is_symlink())
+            activation.activate(PACKAGE, self.home, apply=True, remove=True, hosts=['claude'])
+        self.assertFalse(bundle.is_symlink())
+        self.assertTrue(personal.is_dir())
+
+    def test_claude_migration_refuses_another_clones_legacy_link(self):
+        other_skill = self.root / 'other/forge/skills/forge'
+        other_skill.mkdir(parents=True)
+        (other_skill / 'SKILL.md').touch()
+        legacy = self.home / '.claude/skills/forge'
+        legacy.parent.mkdir(parents=True)
+        legacy.symlink_to(other_skill)
+
+        with self.assertRaisesRegex(ValueError, 'Collision'):
+            activation.activate(PACKAGE, self.home, apply=True)
+        self.assertEqual(legacy.resolve(), other_skill)
+        self.assertFalse((legacy.parent / 'forge-plugin').is_symlink())
+        self.assertFalse((self.home / '.agents').exists())
 
     def test_discovery_collision_stops_before_any_skill_is_linked(self):
         existing = self.project / '.cursor/skills/why'
@@ -73,38 +117,52 @@ class SetupTests(unittest.TestCase):
         source = self.root / 'forge'
         (source / 'skills/forge').mkdir(parents=True)
         (source / 'skills/forge/SKILL.md').touch()
-        links = self.home / '.agents/skills'
-        links.mkdir(parents=True)
-        retired_source = source / 'skills/recall'
-        retired_source.mkdir()
-        local_note = retired_source / 'local-note.md'
+        skill = source / 'skills/example-orchard'
+        skill.mkdir()
+        manifest = skill / 'SKILL.md'
+        manifest.touch()
+        local_note = skill / 'local-note.md'
         local_note.touch()
-        owned = links / 'recall'
-        owned.symlink_to(os.path.relpath(source / 'skills/recall', owned.parent))
+        with contextlib.redirect_stdout(io.StringIO()):
+            activation.activate(source, self.home, apply=True, hosts=['agents', 'cursor'])
+        manifest.unlink()
+
+        links = self.home / '.agents/skills'
+        owned = links / skill.name
+        unselected = self.home / '.cursor/skills' / skill.name
+        personal = links / 'my-notes'
+        personal.write_text('keep me')
         alternate = self.root / 'alternate'
         (alternate / 'vendor').mkdir(parents=True)
-        (alternate / 'recall').mkdir()
+        (alternate / skill.name).mkdir()
         (source / 'skills/vendor').symlink_to(alternate / 'vendor')
-        redirected = self.home / '.claude/skills/recall'
+        redirected = self.home / '.claude/skills' / skill.name
         redirected.parent.mkdir(parents=True)
-        redirected.symlink_to(source / 'skills/vendor/../recall')
+        redirected.symlink_to(source / 'skills/vendor/..' / skill.name)
         alias = self.root / 'my-skill'
-        alias.symlink_to(source / 'skills/principle-subtract-before-you-add')
-        indirect = links / 'principle-subtract-before-you-add'
+        indirect = links / 'example-alias'
+        alias.symlink_to(source / 'skills' / indirect.name)
         indirect.symlink_to(alias)
-        foreign = links / 'principle-laziness-protocol'
-        foreign.symlink_to(self.root / 'other/skills/principle-laziness-protocol')
+        foreign = links / 'example-foreign'
+        foreign.symlink_to(self.root / 'other/skills' / foreign.name)
 
+        hosts = ['agents', 'claude']
         with contextlib.redirect_stdout(io.StringIO()):
-            activation.activate(source, self.home)
+            preview = activation.activate(source, self.home, hosts=hosts)
+            self.assertIn((owned, skill), preview)
             self.assertTrue(owned.is_symlink())
-            activation.activate(source, self.home, apply=True)
+            activation.activate(source, self.home, apply=True, hosts=hosts)
             self.assertFalse(owned.is_symlink())
+            self.assertTrue(unselected.is_symlink())
             self.assertTrue(foreign.is_symlink())
             self.assertTrue(indirect.is_symlink())
-            self.assertEqual(redirected.resolve(), alternate / 'recall')
+            self.assertEqual(redirected.resolve(), alternate / skill.name)
+            self.assertEqual(personal.read_text(), 'keep me')
             self.assertTrue(local_note.is_file())
-            self.assertEqual(activation.activate(source, self.home, apply=True), [])
+            self.assertEqual(activation.activate(source, self.home, hosts=hosts), [])
+            activation.activate(source, self.home, apply=True, hosts=['cursor'], remove=True)
+            self.assertFalse(unselected.is_symlink())
+            self.assertTrue(local_note.is_file())
 
     def test_discovery_refuses_redirected_parent(self):
         elsewhere = self.root / 'elsewhere'
@@ -139,37 +197,36 @@ class SetupTests(unittest.TestCase):
             activation.activate(PACKAGE, self.project, apply=True, remove=True)
         self.assertEqual(link.resolve(), other)
 
-    def test_renamed_reviewer_role_preserves_user_and_project_overrides(self):
-        legacy = 'interrogate reviewers'
-        role = 'adversarial-review reviewers'
-        user = forge_config.config_path('user', self.home, self.project)
-        project = forge_config.config_path('project', self.home, self.project)
-        project.parent.mkdir(parents=True)
-        target = [{'providerInstanceId': 'provider', 'model': 'reviewer'}]
-        user.write_text(json.dumps({'roles': {legacy: target}}))
-
-        effective = forge_config.load_config(self.home, self.project)['roles']
-        self.assertEqual(effective[role], target)
-        self.assertNotIn(legacy, effective)
-        self.assertIn(legacy, json.loads(user.read_text())['roles'])
-
-        project.write_text(json.dumps({'roles': {legacy: target, role: None}}))
-        self.assertIsNone(forge_config.load_config(self.home, self.project)['roles'][role])
-        with contextlib.redirect_stdout(io.StringIO()):
-            forge_config.update_config(project, {'roles': {legacy: target}}, self.home, apply=True)
-        self.assertEqual(json.loads(project.read_text())['roles'], {role: target})
-
-    def test_renamed_retro_roles_keep_saved_overrides(self):
+    def test_candidate_panel_order_and_judge_options_survive_read_and_unrelated_update(self):
         user = forge_config.config_path('user', self.home, self.project)
         user.parent.mkdir(parents=True)
-        target = {'providerInstanceId': 'provider', 'model': 'reviewer'}
-        user.write_text(json.dumps({'roles': {'reflect tooling': target, 'reflect judgment': target}}))
+        first = {'providerInstanceId': 'one', 'model': 'a', 'options': {'effort': 'high'}}
+        second = {'providerInstanceId': 'two', 'model': 'b', 'options': {'flag': True}}
+        panel = [second, first, second]
+        roles = {'candidates': panel, 'arena': [first]}
+        user.write_text(json.dumps({'roles': roles}))
+        with contextlib.redirect_stdout(io.StringIO()):
+            forge_config.update_config(user, {'ponytail': 'lite'}, self.home, apply=True)
+        effective = forge_config.load_config(self.home, self.project)
+        self.assertEqual(effective['roles']['candidates'], panel)
+        self.assertEqual(effective['roles']['arena'], [first])
+        self.assertEqual(json.loads(user.read_text())['roles'], roles)
 
-        effective = forge_config.load_config(self.home, self.project)['roles']
-
-        self.assertEqual((effective['retro tooling'], effective['retro judgment']), (target, target))
-        self.assertNotIn('reflect tooling', effective)
-        self.assertNotIn('reflect judgment', effective)
+    def test_role_validation_uses_the_registry_for_saved_and_requested_settings(self):
+        path = forge_config.config_path('user', self.home, self.project)
+        path.parent.mkdir(parents=True)
+        target = {'providerInstanceId': 'provider', 'model': 'model'}
+        for role, value, error in [('unknown-example', target, 'Unknown Forge role'),
+                                   ('research', [target], 'requires a single target')]:
+            with self.subTest(role=role):
+                settings = {'roles': {role: value}}
+                with self.assertRaisesRegex(ValueError, error):
+                    forge_config.update_config(path, settings, self.home, apply=True)
+                self.assertFalse(path.exists())
+                path.write_text(json.dumps(settings))
+                with self.assertRaisesRegex(ValueError, error):
+                    forge_config.load_config(self.home, self.project)
+                path.unlink()
 
     def test_model_overrides_merge_by_role_and_null_restores_inheritance(self):
         user = forge_config.config_path('user', self.home, self.project)
@@ -188,7 +245,7 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(settings['defaultMode'], 'max')
         self.assertIsNone(settings['roles']['bug-fix'])
         self.assertEqual(settings['roles']['feature'], target)
-        self.assertIsNone(settings['roles']['perf-issue'])
+        self.assertIsNone(settings['roles']['performance'])
         self.assertTrue(settings['custom'])
         nested = self.project / 'src/nested'
         nested.mkdir(parents=True)
@@ -232,6 +289,21 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(remaining['permissions'], {'allow': ['Read']})
         self.assertEqual(remaining.get('hooks', {}), {})
         self.assertTrue(list((self.home / '.config/forge/backups').iterdir()))
+
+    def test_cursor_project_hook_uses_workspace_root_and_project_defaults(self):
+        self.run_installer(project=self.project, hosts=['Cursor'], default_mode='max', ponytail='lite', apply=True)
+        settings = json.loads((self.project / '.cursor/hooks.json').read_text())
+        self.assertEqual(settings['version'], 1)
+        command = settings['hooks']['sessionStart'][0]['command']
+        env = {'HOME': str(self.home), 'PATH': os.environ['PATH'], 'PYTHONDONTWRITEBYTECODE': '1'}
+        payload = {'hook_event_name': 'sessionStart', 'conversation_id': 'scope-test',
+                   'workspace_roots': [str(self.project)], 'cursor_version': '2026.11.22-e9042b2'}
+        result = subprocess.run(shlex.split(command), input=json.dumps(payload), text=True, capture_output=True,
+                                cwd=self.root, env=env, check=True)
+        context = json.loads(result.stdout)['additional_context']
+        self.assertIn('Forge mode: Max', context)
+        self.assertIn('Ponytail level: Lite', context)
+        self.assertFalse((self.home / '.cursor/hooks.json').exists())
 
     def test_hook_removal_does_not_match_a_script_name_substring(self):
         script = str(PACKAGE / 'hooks/forge-mode.py')

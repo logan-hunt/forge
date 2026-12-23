@@ -1,13 +1,24 @@
 # Forge in native Claude Code
 
-When running through T3, use [the T3 adapter](t3.md), including its cross-provider and worktree rules. This file covers native Claude Code outside T3.
+For Claude sessions running in T3, use the [T3 guide](t3.md).
 
-Discover the actual tool schema. Map a delegated task to the available `Agent` tool and include the role document from `../../agents/` when a named agent type is not registered. Use inherited settings for routine work. Resolve model-role overrides through [forge-setup](../../skills/forge-setup/SKILL.md) and verify availability. Do not replace an OpenAI role with Claude and call the result a diverse-model panel. If the native host cannot supply the requested provider, report the limitation and ask for a supported route.
+## Install and refresh
 
-Skills can be discovered through the installed plugin or project/user skill links. Plugin skill commands may be namespaced, such as `/forge:forge`. Read sibling SKILL.md files directly when a skill is not exposed. Follow the adopter's AGENTS.md and CLAUDE.md. Setup does not replace them.
+```sh
+claude plugin marketplace add logan-hunt/forge
+claude plugin install forge@logan-hunt
+```
 
-Follow [Forge policy](../policy.md#task-isolation-and-planning) for checkout and approval policy. Discover `AskUserQuestion` and use it for plan approval when exposed and allowed. Use the host's supported worktree/delegation lifecycle and check actual fields instead of copying parameters from another harness. No host limitation expands authorization.
+The installed command is `/forge:forge`.
 
-For scoped history, inspect native Claude records under `~/.claude/projects/`, preserving session/workspace provenance and coverage. Do not treat user-role text as proven human origin. Cross-harness history requires the user's scope and each harness's native reader or documented records.
+For a local checkout, activation creates a bundle link at `.claude/skills/forge-plugin` in the selected scope. Trust the project before using a project-scoped plugin. To load working-tree skills directly in a contributor session, use `--plugin-dir <forge-checkout>`.
 
-Choose the available browser route under shared policy. Prefer an existing persistent agent-browser session outside a host-mandated browser. On failure, use another permitted available route rather than repeatedly retrying the same failure. Preserve sessions and report actual login/capability blockers.
+## Forge worker and hook
+
+Use the packaged [Forge worker](../../agents/forge-agent.md) when registered. Otherwise give the native subagent the same role and task brief.
+
+The optional Forge hook uses `--host 'Claude Code'`. It writes `~/.claude/settings.json` at user scope or `<project>/.claude/settings.local.json` at project scope. It injects updated mode and Ponytail guidance when a selector changes them.
+
+## Session history
+
+For scoped native history, use records under `~/.claude/projects/`.

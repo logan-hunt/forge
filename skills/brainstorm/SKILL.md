@@ -7,7 +7,7 @@ description: Interview the user about a vague, ambitious or under-specified requ
 
 Find out what the user wants before anyone plans how to build it. The result is a short brief in the conversation that [Forge's plan step](../forge/SKILL.md#required-workflow) starts from. A brief is not a plan and approves nothing.
 
-Use it when a request names a goal but not who it is for, what done looks like, or which of several meanings applies. Skip it when the request already states the outcome and scope, or when reading the code would answer the question. Under an active full-send, ask only where the ambiguity is consequential. When the user wants every branch of a plan or design resolved, use [grilling](../grilling/SKILL.md) instead.
+Use it when a request names a goal but not who it is for, what done looks like, or which of several meanings applies. Skip it when the request already states the outcome and scope, or when reading the code would answer the question. Under an active full-send, ask only where the ambiguity is consequential. When the user wants every branch of a plan or design resolved, use [grill-me](../grill-me/SKILL.md) instead.
 
 ## 1. Look before asking
 
@@ -28,6 +28,7 @@ Look for questions here:
 - Who uses this, and what do they do today without it?
 - What is the smallest version worth having? What is out of scope?
 - What must not change?
+- What should be true after this task? Ask "and then what?" as the Altitude lens of [ambition](../ambition/SKILL.md) does.
 - The four angles of [refine-prompt](../refine-prompt/SKILL.md):
   - what an expert would do that was not asked for
   - the rawest material to start from

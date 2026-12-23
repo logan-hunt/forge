@@ -8,4 +8,4 @@ Follow the [review contract](../../skills/forge/references/review.md) for eviden
 
 Browser routes follow the active host. Try another permitted available route after a bounded failure rather than treating one broken browser as the end of verification. Preserve sessions and profile ownership. A missing login may still require the user.
 
-For publication, use the [opening-a-PR playbook](../../skills/forge/playbooks/opening-a-pr.md), including Graphite submission checks where applicable. T3 delivery follows the [host PR lifecycle](../harness/t3.md#pr-lifecycle).
+For publication, use the [opening-a-PR playbook](../../skills/forge/playbooks/opening-a-pr.md), including Graphite submission checks where applicable. Follow the [active harness guide](../harness/README.md) for delivery.

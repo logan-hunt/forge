@@ -1,7 +1,7 @@
 ---
 name: recap-chat
-description: Summarize what changed in this chat and the decisions still waiting on the user. Use for /recap-chat or a catch-up request.
-disable-model-invocation: false
+description: Summarize what changed in this chat and the decisions still waiting on the user. Use for /recap-chat or a request to catch up on this conversation.
+disable-model-invocation: true
 ---
 
 # Recap Chat

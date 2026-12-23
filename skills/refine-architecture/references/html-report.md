@@ -1,6 +1,6 @@
 # Report format
 
-The architecture review is a research report: `findings.md` as the source copy, one HTML fragment for each diagram, and `report.html` from the shared builder. The [research](../../research/SKILL.md) skill owns the folder, the builder, the template and the inline presentation. This file covers only what is specific to an architecture review.
+The architecture review is a research report: `findings.md` as the source copy, one HTML fragment for each diagram, and `report.html` from the shared builder. The [research](../../research/SKILL.md) skill owns the report layout, builder, template and inline presentation. This file covers only what is specific to an architecture review.
 
 ## Structure of `findings.md`
 

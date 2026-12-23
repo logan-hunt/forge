@@ -4,7 +4,9 @@
 
 Forge is a set of agent skills for coding work. One coordinating skill, `forge`, takes a task from investigation through design, implementation, verification and publication, routing each step to a focused skill, principle or playbook. Start with [Forge](skills/forge/SKILL.md), [the guide](docs/guide/README.md), or [setup](skills/forge-setup/SKILL.md).
 
-Its skills cover investigation, design, review, research, writing and publishing. No particular organization, issue tracker or model provider is required for the core workflow.
+Its skills cover investigation, design, review, research, writing and publishing.
+
+Interpretable Context Methodology (ICM) uses folders and linked files to show agents what to read, what to do next, and how to check their work. Forge applies this through its [playbook catalog](skills/forge/playbooks/CONTEXT.md), approval and verification gates, and [saved plans and optional task status](skills/forge/references/plan-delivery.md) in the project checkout.
 
 This repository is both the `forge` plugin and a plugin marketplace named `logan-hunt` that lists it.
 
@@ -16,7 +18,7 @@ Read-only and planning requests stop at the requested outcome. Publication needs
 
 ## Choose a mode
 
-The mode changes the depth of investigation and review.
+Select a session mode with `/forge lite`, `/forge standard` or `/forge max`. The mode sets the depth of investigation and review. Use [Forge Help](skills/forge-help/SKILL.md) to choose a skill by the result you want.
 
 ![Forge modes: Lite uses solo work and self-review. Standard, the default, adds independent review. Max adds broader investigation and competing designs](docs/assets/forge-modes.png)
 
@@ -24,36 +26,31 @@ The mode changes the depth of investigation and review.
 
 ### Claude Code
 
-```sh
-claude plugin marketplace add logan-hunt/forge
-claude plugin install forge@logan-hunt
-```
-
-Inside a session, `/plugin marketplace add logan-hunt/forge` followed by `/plugin install forge@logan-hunt` does the same. Plugin skills are namespaced: `/forge:forge`, `/forge:forge-lite`, `/forge:forge-max` and `/forge:forge-setup`.
+[Install and refresh Forge](docs/harness/claude-code.md#install-and-refresh).
 
 ### Codex
 
-```sh
-codex plugin marketplace add logan-hunt/forge
-codex plugin add forge@logan-hunt
-```
-
-You can also browse the marketplace with `/plugins` inside Codex.
+[Install Forge and its optional hook](docs/harness/codex.md#install-and-hook).
 
 ### Cursor
 
-In Agent chat, run `/add-plugin https://github.com/logan-hunt/forge`. Team admins can add the repository under **Dashboard → Plugins → Team Marketplaces → Add Marketplace**.
+[Install Forge and its optional hook](docs/harness/cursor.md#install-and-hook).
+
+### Antigravity
+
+[Install Forge and its optional hook](docs/harness/antigravity.md#install-and-hook).
 
 ### GitHub Copilot CLI
 
-```sh
-copilot plugin marketplace add logan-hunt/forge
-copilot plugin install forge@logan-hunt
-```
+[Install Forge from the marketplace](docs/harness/copilot.md).
+
+### Cloud environments
+
+[Install Forge with no terminal and use its fallbacks](docs/harness/cloud.md).
 
 ### Local checkout
 
-Clone the repository, or keep it in a user directory such as `~/.agents/forge`, and link the skills from its root. Both commands preview the changes. Add `--apply` to create current links and remove direct links to retired Forge skills.
+Clone the repository and link the skills from its root. Both commands preview the changes. Add `--apply` to create current links and clean up stale ones. A link is stale when it points directly to this checkout’s `skills/<same-name>` and that directory lacks a `SKILL.md` file.
 
 ```sh
 git clone https://github.com/logan-hunt/forge.git
@@ -62,27 +59,9 @@ python3 scripts/activate-forge.py --scope user
 python3 scripts/activate-forge.py --scope project --project /path/to/project
 ```
 
-The script exposes skills through `.agents/skills`, `.claude/skills` and `.cursor/skills` at the selected scope. Use repeated `--host agents|claude|cursor` flags to select roots. Existing skills are preserved. Collisions stop installation. `--remove --apply` removes current skill links that resolve to this package and direct links to its retired skills. It preserves indirect links to retired skills. Keep the checkout in place while links or hook commands refer to it. Symlink installation needs filesystem support for symlinks.
+Use repeated `--host agents|claude|cursor` flags to select discovery roots. Activation preserves existing skills and stops on collisions. Use `--remove --apply` to remove Forge links and stale links owned by this package. Keep the checkout available while skill links or hooks point to it.
 
-When upgrading, use [How](skills/how/SKILL.md) for code walkthroughs. [Teach](skills/teach/SKILL.md) now runs a course over several sessions. Ponytail’s [Simplify existing code](skills/ponytail/SKILL.md#simplify-existing-code) section replaces Laziness Protocol and Subtract Before You Add. Find the other former principle skills by task in the [Forge principles index](skills/forge/references/principles.md). Forge and its playbooks load these references on demand. Start a new session to refresh skill discovery.
-
-Forge uses the following command names.
-
-Former command | Current command
---- | ---
-`figure-it-out` | [`plan-complex-work`](skills/plan-complex-work/SKILL.md)
-`in-your-own-words` | [`restate-goal`](skills/restate-goal/SKILL.md)
-`interrogate` | [`adversarial-review`](skills/adversarial-review/SKILL.md)
-`ketchup` | [`recap-chat`](skills/recap-chat/SKILL.md)
-`no-comments` | [`review-comments`](skills/review-comments/SKILL.md)
-`recall` | [`total-recall`](skills/total-recall/SKILL.md)
-`reflect` | [`retro`](skills/retro/SKILL.md)
-`sharpen` | [`refine-prompt`](skills/refine-prompt/SKILL.md)
-`statechart` | [`statechart-diagram`](skills/statechart-diagram/SKILL.md)
-`typescript-best-practices` | Removed. Follow your repository’s TypeScript conventions.
-`unslop` | [`clarify-writing`](skills/clarify-writing/SKILL.md)
-
-Git Prune is no longer bundled. Use your own cleanup procedure or separately installed skill.
+Start a fresh session to refresh discovery. The [harness guides](docs/harness/README.md) document host-specific install and refresh details.
 
 ## Hook and settings
 
@@ -93,29 +72,55 @@ python3 scripts/install-forge-hooks.py --scope user --default-mode standard --po
 python3 scripts/install-forge-hooks.py --scope project --project /path/to/project
 ```
 
-Both commands preview. Add `--apply` for an authorized installation, or `--remove --apply` for removal. Backups preserve changed settings. New sessions and the host's trust flow may be required. Hook installation supports Claude Code and Codex. Cursor packaging and discovery do not imply Cursor hook support. The hook installer emits POSIX-style commands. Windows host loading is not verified.
+Both commands preview. Add `--apply` for authorized installation, or `--remove --apply` for removal. Backups preserve changed settings. See [Forge Setup](skills/forge-setup/SKILL.md#optional-hook) and the [active harness guide](docs/harness/README.md) for hook behavior. The installer writes POSIX-style commands. Windows hook loading remains unverified.
 
 ## Configure models
 
-Ordinary unconfigured roles inherit the active model. Resolve effective settings with `python3 scripts/forge_config.py --project /path/to/project`. User settings, including `defaultMode` and the `ponytail` level, are in `~/.config/forge/config.json`. Project settings in `~/.config/forge/projects/<project>-<hash>.json` override them by role. Backups of changed settings go to `~/.config/forge/backups/`. Store a model selection object, a panel array, or null to restore the workflow default. See [forge-setup](skills/forge-setup/SKILL.md) for preview/apply commands and live capability validation. Customization does not edit installed package files.
+Choose a role by its task in the [role registry](models.json). In the [/arena workflow](skills/arena/SKILL.md), the `candidates` role supplies the producers. After they finish, Forge selects one judge from the `arena` pool. Ordinary unconfigured roles inherit the active model. Resolve effective settings with `python3 scripts/forge_config.py --project /path/to/project`. User settings, including `defaultMode` and the `ponytail` level, are in `~/.config/forge/config.json`. Project settings in `~/.config/forge/projects/<project>-<hash>.json` override them by role. Backups of changed settings go to `~/.config/forge/backups/`. Store a model selection object, a panel array, or null to restore the workflow default. See [forge-setup](skills/forge-setup/SKILL.md) for preview/apply commands and live capability validation. Customization does not edit installed package files.
 
 Standard and Max use a separate reviewer agent, preferring another available provider. Same-provider review is supported.
+
+### Upgrade saved roles from 1.0.0
+
+Forge does not load settings that contain a role name from 1.0.0. Rename these roles in `~/.config/forge/config.json` and in any project settings:
+
+| 1.0.0 role | Current role |
+| --- | --- |
+| `how explorer`, `retro tooling` | `research` |
+| `why investigators` | `investigate` |
+| `how explainer`, `why synthesizer` | `synthesis` |
+| `refactoring` | `refactor` |
+| `perf-issue` | `performance` |
+| `hillclimb` | `optimization` |
+| `independent review` | `review` |
+| `arena runners`, `architect runners` | `candidates` |
+| `arena cross-judge pool` | `arena` |
+| `adversarial-review reviewers` | `adversarial-review` |
+| `retro judgment` | `retro` |
+| `swarm workers`, `judgment and prose`, `hardest tasks` | Removed |
+
+When two old roles map to one current role, keep one selection.
 
 ## Workflow and host support
 
 [Forge policy](docs/policy.md) defines required plan approval, review and publication boundaries. Full-send is an explicit task-scoped grant. Repository instructions and user authorization govern PR comments, reviews and thread resolution. Git helpers follow the repository's conventions. Ticket creation is conditional on its workflow. Graphite is used only when already configured and usable.
 
-T3 and native Claude Code have [host adapters](docs/harness/README.md). Other hosts use their current tools and limitations. Read-only requests remain nonmutating. Manifests and command names alone do not prove runtime discovery or delegation. Python 3.10+ is required for setup, configuration and the Forge hook. The [Statechart Diagram skill](skills/statechart-diagram/SKILL.md) has separate TypeScript, Java/TLC and first-run download requirements documented in its skill.
+Use the [active harness guide](docs/harness/README.md) for Forge-specific integrations. Read-only requests remain nonmutating. Manifests and command names alone do not prove runtime discovery or delegation. Python 3.10+ is required for setup, configuration and the Forge hook. The [Statechart Diagram skill](skills/statechart-diagram/SKILL.md) has separate TypeScript, Java/TLC and first-run download requirements documented in its skill.
 
-## Repository layout
+## Plugin layout
 
-| Path | Contents |
+For maintenance tasks, start with the [Forge package map](AGENTS.md).
+
+| What are you adding? | Where it belongs |
 | --- | --- |
-| [`.claude-plugin/`](.claude-plugin/), [`.codex-plugin/`](.codex-plugin/), [`.cursor-plugin/`](.cursor-plugin/) | Plugin manifests, plus the Claude Code and Cursor marketplace files |
-| [`.agents/plugins/`](.agents/plugins/marketplace.json) | The Codex marketplace file |
-| [`skills/`](skills/) | All skills, one folder each |
-| [`docs/`](docs/guide/README.md) | Policy, the guide and host adapters |
-| [`hooks/`](hooks/), [`scripts/`](scripts/), [`tests/`](tests/) | The Forge hook, setup and release scripts, and their tests |
+| A workflow users can choose | Put its `SKILL.md` in [`skills/<name>/`](skills/). Keep short worker briefs inline. Put longer prompts in the skill’s `references/`, and keep its scripts and fixtures with it. |
+| A method or rule shared by workflows | The router chooses methods from [`forge/playbooks/`](skills/forge/playbooks/). Skills and playbooks consult [`forge/references/`](skills/forge/references/) for shared rules. |
+| A named worker or a model assignment | [`agents/`](agents/) defines workers a host can expose by name. [`models.json`](models.json) defines the roles Forge uses to select models. |
+| Guidance for users or hosts | [`docs/`](docs/) holds shared guidance, including [policy](docs/policy.md), [browser work](docs/browser-work.md) and [team setup](docs/sharing.md). Put walkthroughs in [`guide/`](docs/guide/) and host instructions in [`harness/`](docs/harness/). |
+| Installation or runtime support | Hosts read their [Claude](.claude-plugin/), [Codex](.codex-plugin/) or [Cursor](.cursor-plugin/) manifest. A skill’s [`agents/openai.yaml`](skills/refine-comments/agents/openai.yaml) sets its Codex invocation policy. [`scripts/`](scripts/) handles setup and checks. Hosts run [`hooks/`](hooks/). Shared utilities and fallback documents go in [`tools/`](tools/) and [`templates/`](templates/). |
+| Verification | [`tests/`](tests/) holds automated package checks. [`evals/`](evals/) holds prompts, fixtures and expected behavior for host sessions. |
+
+For example, [`/refine-comments`](skills/refine-comments/SKILL.md) owns the comment-review criteria. When it needs a second reader, the `review` role selects a model. The skill gives the reader a findings-only brief, and the parent makes any approved edits.
 
 ## Check the package
 

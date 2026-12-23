@@ -5,7 +5,7 @@
 - **List what else the number could be measuring, and rule out each one with evidence.** The usual suspects are errors, skipped or cached work, and code that never ran. Others are an untuned side (left on default settings), noise, and a piece too small to matter end to end.
 - **Keep the evidence with the number.** Put the run count, the spread, and the limiter in the notes or a linked artifact.
 
-For a performance number, run the full procedure with the [benchmark-checklist](../../../benchmark-checklist/SKILL.md) skill. For an eval result, ask the same of the trials. Did every run do the task? Does the gap hold across trials and models? Does the scenario matter?
+For a performance number, run the full procedure with the [`/verify-benchmark`](../../../verify-benchmark/SKILL.md) skill. For an eval result, ask the same of the trials. Did every run do the task? Does the gap hold across trials and models? Does the scenario matter?
 
 You skipped this when any applies:
 

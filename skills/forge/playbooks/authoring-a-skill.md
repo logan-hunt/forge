@@ -1,6 +1,6 @@
 # Authoring or modifying a skill
 
-Use the host’s skill-creator workflow when available. Otherwise use this playbook directly. Preserve the selected source and scope. Never edit a plugin cache as a shortcut.
+Use the host’s skill-creator workflow when available. Otherwise use this playbook directly. Use the [package layout](../../../README.md#plugin-layout) to place new files. Preserve the selected source and scope. Never edit a plugin cache as a shortcut.
 
 Before proposing changes to instructions, skills or workflow, read relevant decision records identified by the adopter or repository. A fix for a friction entry or repeated correction must pass the bar and follow the form order in [Encode lessons in structure](../references/principles/encode-lessons-in-structure.md). Start with the actual request and relevant source. Prefer copying existing reusable material and making targeted changes when that preserves behavior. Keep descriptions precise and guidance progressive. Reference shared capabilities instead of copying conflicting authorization rules into every leaf.
 

@@ -4,6 +4,8 @@ description: >
   Apply the smallest-complete-change implementation lens when Forge requests it,
   or when the user asks for ponytail, simplicity, YAGNI or less engineering.
   Works within the active task and Forge mode rather than replacing coordination.
+argument-hint: "[lite|full|ultra|off]"
+disable-model-invocation: true
 ---
 
 # Ponytail

@@ -34,7 +34,7 @@ import unicodedata
 # Irregular past participles used by the present-perfect heuristic.
 IRREGULAR_PARTICIPLES = "given|taken|made|done|found|seen|known|shown|written|built|sent|set|run|read|kept|held|left|put|cut|hit|let|shut|split|spread|begun|become|come|gone|got|gotten|lost|met|paid|said|sold|told|thought|brought|bought|caught|taught|won|worn|torn|born|drawn|grown|thrown|flown|driven|risen|chosen|broken|spoken|frozen|hidden|ridden|forgotten|fallen|eaten|beaten|understood|stood|struck|stuck|swung|hung|led|fed|bled|fled|sped|bound|wound|dug|spun|slid|bit|lit|quit"
 
-# Preserve the original passive heuristic; perfects also include intransitive verbs.
+# Perfect forms can include intransitive verbs. Passive forms require transitive verbs.
 PASSIVE_PARTICIPLES = "given|taken|made|done|found|seen|known|shown|written|built|sent|set|run|read|kept|held|left|put"
 # Up to two words may stand between the modal and "have": "may not",
 # "might already", "could not possibly", "may very well".
@@ -1224,8 +1224,7 @@ def _dangling_conjunction_findings(text, filename):
     fence_container = 0
     # True after a fence on the line of a list marker (see below). From there on, a
     # fence that opens in a list item ends with its item, as on GitHub. Before it, such
-    # a fence can go on after the item, as in the earlier versions of this pass, so a
-    # document with no fence on a marker line keeps its findings.
+    # a fence can continue past the end of the item.
     marker_fences = False
     # The HTML block open outside the item loop below, as _html_block_step returns it,
     # the content indent of the list item that holds it (0: no item), and whether

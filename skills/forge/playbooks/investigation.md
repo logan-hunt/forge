@@ -2,7 +2,7 @@
 
 **You own the answer. Plan, route, write.**
 
-Investigation requests leave the researched code and services unchanged. They produce a cited explanation or recommendation. For substantive research, use the [research skill](../../research/SKILL.md) to save findings and configure the repository-local exclusion. Explicit analysis-only/no-write requests override this artifact allowance.
+Investigation requests leave the researched code and services unchanged. They produce a cited explanation or recommendation. For substantive research, use the [research skill](../../research/SKILL.md) to save findings as [local Forge artifacts](../references/local-artifacts.md). Explicit analysis-only/no-write requests override this artifact allowance.
 
 1. Route through the [how](../../how/SKILL.md) skill. For motivation questions, also route through the [why](../../why/SKILL.md) skill.
 2. Keep coordination proportional to the investigation. No implementation plan is required just to save findings.

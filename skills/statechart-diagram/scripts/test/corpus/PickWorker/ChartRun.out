@@ -11,7 +11,7 @@ Running breadth-first search Model-Checking with fp 0 and seed -2883124739129181
 Starting SANY...
 @!@!@ENDMSG 2220 @!@!@
 Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/ChartRun.tla
-Parsing file /workspace/forge/skills/statechart/scripts/test/corpus/PickWorker/PickWorker.tla
+Parsing file /fixtures/corpus/PickWorker/PickWorker.tla
 Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/tmp-ChartRun/TLC.tla
 Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/tmp-ChartRun/Naturals.tla
 Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/tmp-ChartRun/Sequences.tla

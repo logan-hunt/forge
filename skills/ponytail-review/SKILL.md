@@ -11,7 +11,7 @@ disable-model-invocation: true
 Review a change like the senior developer who will be paged when it breaks.
 Order of importance: correct, safe, holds under load, tested, fast, lean.
 Lean still matters: every extra line must be read, tested and fixed later.
-This is a report the user asked for. Run it in a fresh subagent when the host
+This is a report the user asked for. Run it in a fresh `review` subagent when the host
 has one, and give it in full.
 
 ## 1. Understand first

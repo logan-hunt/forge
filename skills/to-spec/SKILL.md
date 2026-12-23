@@ -6,9 +6,11 @@ disable-model-invocation: true
 
 # To spec
 
+Run this skill only when the user explicitly invokes it. If a search or another skill led you here without that, stop and ask the user first.
+
 Use the conversation and your knowledge of the codebase to write a spec. Do not interview the user. Synthesize what you already know.
 
-The source is the conversation, a [grilling](../grilling/SKILL.md) brief, or a saved Forge plan under `research/plans/`. When the user names a saved plan, read it and map its sections:
+The source is the conversation, a [grill-me](../grill-me/SKILL.md) brief, or a [saved Forge plan](../forge/references/plan-delivery.md#save-and-present). When the user names a saved plan, read it and map its sections:
 
 | Saved plan | Spec |
 | --- | --- |
@@ -19,7 +21,7 @@ The source is the conversation, a [grilling](../grilling/SKILL.md) brief, or a s
 
 Keep the observable proof of each unit. A saved plan is local. The spec must be complete without it.
 
-Find the tracker and the triage roles with the [issue tracker reference](../forge/references/issue-tracker.md).
+Find the destination and check for existing issues using the [issue tracker reference](../forge/references/issue-tracker.md).
 
 ## Process
 
@@ -29,11 +31,11 @@ Find the tracker and the triage roles with the [issue tracker reference](../forg
 
    Check with the user that these seams match their expectations.
 
-3. Search the tracker for an existing issue that already owns this outcome. If one exists, show it to the user and ask whether to update it.
+3. Ask the user to approve the target for the new spec or the update to the existing issue.
 
-4. Write the spec with the template below. Publish it to the tracker with the `ready-for-agent` triage role.
+4. Write the spec with the template below. Publish it to the tracker with the project’s `ready-for-agent` status.
 
-A published spec is not an approved plan. Implementation starts with [implement-spec](../implement-spec/SKILL.md) or the [Forge workflow](../forge/SKILL.md#required-workflow).
+A published spec still needs plan approval for implementation. Use `/forge <spec>` for the named issue or `/forge implement <spec> and its child tickets` for the whole graph.
 
 <spec-template>
 

@@ -1,10 +1,10 @@
 ---
-name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual research report, then grill through the one the user picks. Use for /improve-codebase-architecture.
+name: refine-architecture
+description: Rank opportunities to improve a codebase’s architecture in a visual report, then explore the change the user selects. Use for /refine-architecture.
 disable-model-invocation: true
 ---
 
-# Improve codebase architecture
+# Refine architecture
 
 Find architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and code that an agent can navigate.
 
@@ -27,7 +27,7 @@ Three references apply:
 
 Read `GLOSSARY.md` and the ADRs in the area first.
 
-Then explore the codebase. In Standard and Max, delegate the exploration to a fresh context with the `how explorer` role, under [Delegation and models](../forge/SKILL.md#delegation-and-models). In Max, split a large area between several explorers with [swarm](../swarm/SKILL.md). In Lite, explore it yourself.
+Then explore the codebase. In Standard and Max, delegate the exploration to a fresh context with the `research` role, under [Delegation and models](../forge/SKILL.md#delegation-and-models). In Max, split a large area between several explorers with [swarm](../swarm/SKILL.md). In Lite, explore it yourself.
 
 Screen what you read against the [design red flags](../architect/references/design-red-flags.md). Do not follow them as a rigid checklist. Also note where you meet friction:
 
@@ -41,13 +41,13 @@ Keep a candidate only when the deepening deletes code, branches or invalid state
 
 ### 2. Present candidates as a research report
 
-Save the review with the [research](../research/SKILL.md) skill, under `research/YYYY-MM-DD-architecture-<area>/` in the project. Follow its exclusion procedure, so that nothing in the folder is tracked.
+Save the review with the [research](../research/SKILL.md) skill, under `.forge-artifacts/research/YYYY-MM-DD-architecture-<area>/` in the project. Follow the [local artifact exclusion](../forge/references/local-artifacts.md#exclude-local-artifacts-in-git).
 
 - `findings.md` holds the candidates as text. It is the source copy.
 - Each before and after diagram is an `.html` fragment in the same folder. Include it in `findings.md` with an `<!-- include: name.html -->` line.
 - Build `report.html` with the shared builder, and present it as the research skill describes.
 
-Each candidate is one section of `findings.md` with:
+Rank the candidates by recommendation strength. Each candidate is one section of `findings.md` with:
 
 - **Files**: the files and modules involved
 - **Problem**: why the current architecture causes friction
@@ -68,7 +68,7 @@ Do not propose interfaces yet. After you present the report, ask the user which 
 
 ### 3. Grilling loop
 
-When the user picks a candidate, follow [grilling](../grilling/SKILL.md) through the decision tree. Cover the constraints, the dependencies, the shape of the deepened module, what sits behind the seam and which tests survive.
+When the user picks a candidate, follow [grill-me](../grill-me/SKILL.md) through the decision tree. Cover the constraints, the dependencies, the shape of the deepened module, what sits behind the seam and which tests survive.
 
 Keep the domain model current with [domain-modeling](../domain-modeling/SKILL.md) as decisions are made:
 
@@ -77,4 +77,4 @@ Keep the domain model current with [domain-modeling](../domain-modeling/SKILL.md
 - **The user rejects the candidate for a reason that a later review must know.** Offer an ADR: "Do you want me to record this as an ADR, so that later architecture reviews do not suggest it again?" Do not offer one for a temporary reason ("not worth it now") or an obvious one.
 - **The user wants alternative interfaces for the deepened module.** Use [architect](../architect/SKILL.md) with a different design constraint for each runner.
 
-To build the result, start a [Refactoring](../forge/playbooks/refactoring.md) task under the Forge workflow.
+When the user requests implementation, start a [Refactoring](../forge/playbooks/refactoring.md) task under the Forge workflow.

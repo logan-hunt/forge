@@ -21,12 +21,13 @@ A handoff makes no commit, push or publication.
 
 ## 2. Write the document
 
-Save the document as `research/handoffs/<task-slug>-<timestamp>.md` in the project. Follow the [research exclusion procedure](../research/SKILL.md#exclude-only-this-repositorys-reports), and confirm that Git ignores the path before you write. Outside a Git repository, or when the user asked for no file in the project, use the OS temp directory. Use `$TMPDIR` if it is set, otherwise `/tmp`.
+Save the document as `.forge-artifacts/handoffs/YYYY-MM-DD-topic-HHMMSS.md` in the project. Use the user's local date and time and a descriptive task slug for `topic`. Choose an unused filename. Follow the [local artifact exclusion](../forge/references/local-artifacts.md#exclude-local-artifacts-in-git) before writing. Outside a Git repository, or when the user asked for no file in the project, use the OS temp directory. Use `$TMPDIR` if it is set, otherwise `/tmp`.
 
 Include these sections:
 
 - **Goal**: what the user wants, in their words, and what done looks like.
-- **Source session**: the link or identifier of this conversation, so that the next agent can read it. In T3, give the thread link.
+- **Role**: the session's role when it is not an ordinary worker, for example an orchestrator. Link the task status file or the saved plan that records its dispatch choices.
+- **Source session**: the host's link to this conversation, or a stable session ID when it provides no link.
 - **State**: the checkout path, the branch, and whether the changes are uncommitted, committed locally or published.
 - **Done and verified**: each completed item with the check that proved it.
 - **Remaining**: the next action first, then the rest in order.
@@ -34,7 +35,7 @@ Include these sections:
 - **Waiting on the user**: open questions and approvals. An approval does not carry over unless the user gave it for the same concrete plan.
 - **Suggested skills**: the skills the next agent should read, starting with the [Session pickup](../forge/playbooks/session-pickup.md) playbook.
 
-Do not duplicate content that another artifact already holds: specs, saved plans under `research/plans/`, research reports, ADRs, issues, commits and diffs. Reference them by path or URL.
+Do not duplicate content that another artifact already holds: specs, saved plans, task status, research reports, ADRs, issues, commits and diffs. Reference them by path or URL.
 
 Redact sensitive information, such as API keys, passwords and personal data.
 

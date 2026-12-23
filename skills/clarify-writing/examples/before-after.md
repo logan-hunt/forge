@@ -50,7 +50,7 @@ Not flagged: "may have occurred" and "could be caused by". The message is writte
 **After:**
 > Your request may have failed. The cause may be a data format that does not match what the server expects. An outdated client can cause this mismatch. Check your client version.
 
-**This example is the reason the modality rule exists.** An earlier version of this file rewrote the first sentence as "The request failed", and the third as "an outdated client **is the most common cause**". Both read better. Both are wrong: the first asserts a failure the system only suspects, and the second invents a frequency claim that appears nowhere in the input. A rewrite that supplies a cause, a frequency, or a mechanism has stopped being a rewrite.
+“The request failed” turns a suspected failure into a fact. “An outdated client is the most common cause” adds a frequency claim the source never makes. Keep the uncertainty in both sentences.
 
 Note also that "may have failed" keeps a compound verb form that the simple-tense rule would otherwise remove. **When the tense rule and the modality rule conflict, modality wins** — dropping the auxiliary here would delete the uncertainty along with the tense.
 
@@ -87,7 +87,7 @@ Two deliberate calls worth stating rather than hiding:
 
 Flavored mode did not force one fixed term per concept. It still cut the marketing adjectives, the semicolon, and the length. It kept "designed to", because the input states a design goal, not a result.
 
-An earlier version of this file added two facts. It said that a normal cache matches requests by exact text. It also said that this cache stores no data outside your stack. The input states neither fact. A rewrite that adds a fact is no longer a rewrite.
+The source says nothing about exact-text matching or where the cache stores data. Leave both claims out of the rewrite.
 
 ## How to Read These Examples
 

@@ -12,8 +12,6 @@ try:
 except ImportError:
     sys.exit(f'Install validation dependencies: python3 -m pip install -r {Path(__file__).resolve().parents[1] / "requirements-dev.txt"}')
 
-from forge_config import validate_config
-
 
 def read_yaml(text):
     value = yaml.safe_load(text)
@@ -38,6 +36,19 @@ def check_skill(skill):
     for field in ('disable-model-invocation', 'user-invocable'):
         if field in metadata and not isinstance(metadata[field], bool):
             raise ValueError(f'{field} must be a boolean')
+
+    disabled = metadata.get('disable-model-invocation', False)
+    if disabled == codex_allows_implicit_invocation(skill.parent):
+        raise ValueError('disable-model-invocation disagrees with agents/openai.yaml policy.allow_implicit_invocation')
+
+
+def codex_allows_implicit_invocation(skill_directory):
+    path = skill_directory / 'agents/openai.yaml'
+    if not path.exists():
+        return True
+    policy = read_yaml(path.read_text()).get('policy', {})
+    allowed = policy.get('allow_implicit_invocation', True) if isinstance(policy, dict) else True
+    return allowed if isinstance(allowed, bool) else True
 
 
 def check_invocation_metadata(path):
@@ -108,8 +119,11 @@ def check(package):
         except ValueError as error:
             failures.append(f'{path.relative_to(package)}: {error}')
     try:
-        validate_config(json.loads((package / 'models.json').read_text()))
-    except ValueError as error:
+        registry = json.loads((package / 'models.json').read_text())['roles']
+        for role, definition in registry.items():
+            if not isinstance(definition, dict) or not definition.get('task') or definition.get('selection') not in ('single', 'pool', 'panel'):
+                raise ValueError(f'Invalid role definition: {role}')
+    except (ValueError, KeyError, AttributeError, TypeError) as error:
         failures.append(f'models.json: {error}')
     return skills, failures
 

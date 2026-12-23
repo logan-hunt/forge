@@ -1,7 +1,7 @@
 ---
 name: tdd
 description: Test-driven development for features and bug fixes, one vertical slice at a time at seams agreed with the user. Use when the user asks for TDD, red-green-refactor, a failing test or a regression test, or when an approved plan names the seams to test.
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Test-driven development

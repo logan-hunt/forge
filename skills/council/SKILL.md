@@ -18,9 +18,9 @@ If the request is review-only, or a fix needs scope the user has not approved, c
 
 ## Choose members
 
-Use the council members the user names. Otherwise use the `council` role resolved through [Forge setup](../forge-setup/SKILL.md). If the role inherits, discover three available model makers and select supported models for the panel. Members come from three different model makers, using high reasoning effort when supported. A host route is not a maker: Claude through Cursor is still Anthropic.
+Use the council members the user names. Otherwise use the `council` role resolved through [Forge setup](../forge-setup/SKILL.md). If the role inherits, discover three available model makers and select supported models for the panel. Members come from three different model makers, using high reasoning effort when supported. Count model makers by who makes the model. A different route to the same model still counts as one maker.
 
-Delegate through the [active host adapter](../../docs/harness/README.md). In T3, resolve the members with `orchestrator_capabilities`, then start one `delegate_task` per member in parallel. Elsewhere, use the harness's subagent tools. If you cannot reach three makers, or a member is unavailable, report it and ask instead of substituting.
+Check the selected members through the [active harness guide](../../docs/harness/README.md). Start one delegate per member in parallel within the host's limits. If a member or the required diversity is unavailable, report the gap and ask how to proceed.
 
 ## Brief
 

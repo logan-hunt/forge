@@ -12,7 +12,7 @@ Flag every moment the user manually supplied context the agent could have fetche
 - Routing: the skill that owns the workflow this came up in. Extend it to call the relevant MCP tool or sibling skill so the next agent fetches the context itself.
 
 Examples of the pattern:
-- User pastes a ticket title because the agent didn't query the ticket-tracker MCP. Routing: the relevant triage skill should call the ticket-tracker MCP first.
+- User pastes a ticket title because the agent didn't query the ticket-tracker MCP. Routing: the Forge ticket route should read the issue from the tracker.
 - User describes a flaky test the agent could have queried via an observability MCP. Routing: the debugging skill should mention the observability MCP.
 - Team-chat links require an explicit user request before reading. A link found in historical evidence is not authorization.
 
@@ -23,14 +23,14 @@ Look for improvements to the environment the agent worked in. Report a candidate
 - **Navigation.** Use when the session took a long time to find a piece of information. Are there hidden dependencies between files? Would a navigation pointer in a steering file or a doc shorten the search?
 - **Automated checks.** Use when the agent made a mistake that a check could have caught, or the repository has no guardrail. Read the repository's own check commands and CI workflow first. A check that exists but is not connected, or fails silently, is the finding. A repository with no pre-commit hook and no CI job for its lint, type check or tests is a finding.
 - **Coding standards.** Use when review failed to catch a mistake. Classify the violation first. A mechanical violation (fixed syntactic pattern, banned API, import shape, file-location rule) gets a deterministic check: a linter rule, pre-commit hook or CI job. Reserve a written standard for judgment calls that no check can replace.
-- **Steering files.** Use when `AGENTS.md` or `CLAUDE.md` is large, in the repository or in the user's global scope. Which instructions belong in coding standards or automated checks instead?
+- **Steering files.** Use when repository or user-level instructions grow large. Which instructions belong in coding standards or automated checks instead?
 - **Tool economy.** Use when the agent made an expensive tool call. Can the call be made cheaper? Is a custom CLI or MCP tool token-inefficient?
 - **No-ops.** Use when the steering files are large. Which instructions did not change the agent's behavior?
 - **Information access.** Use when a necessary piece of information was not available to the agent. Examples: dev server logs written to a file, read-only access to a third-party service.
 
 Implementation carries the most context pressure: exploration, code and debugging. Review receives a diff and carries the least. Route coding standards to the reviewer, not the implementer.
 
-Each file has one job. `AGENTS.md` and `CLAUDE.md` load into every context: use them sparingly, mostly for navigation pointers. A coding-standards file is read during review. Docs are reference files that other files point to. Skills hold docs whose description must be in context, and user-invoked commands.
+Give each file one job. Keep always-loaded instructions brief and link to detailed guidance. A coding-standards file is read during review. Docs are reference files that other files point to. Skills hold docs whose description must be in context, and user-invoked commands.
 
 Route each environment finding as `environment: <file or check>`. The skills-used scope below does not apply to these findings.
 

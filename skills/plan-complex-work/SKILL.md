@@ -4,7 +4,7 @@ description: 'Design an auditable playbook when no narrower one fits: a large mi
   an ambitious multi-part change, or work a human reviews after stepping away. Scales
   rigor to the task, runs a hypothesis loop, and logs decisions. Use for /plan-complex-work
   or ''plan complex work''.'
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Plan Complex Work
@@ -27,15 +27,15 @@ Ground first, then commit to a plan. Don't start the run until you can state:
 - Scope, quantified: rough units and effort, plus the blockers grounding surfaced.
 - The rigor level, biased high. One-way doors and high blast radius get more. Reversible low-stakes steps get less. Rigor is gates and artifacts, not "try harder".
 
-Present the framing and tradeoffs before committing to a long run. Reversible work proceeds, but a multi-hour run earns one checkpoint.
+Present the framing and tradeoffs before committing to a long run. Start implementation after plan approval.
 
 ## Phase B: Design the workflow
 
-Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the [foundational-thinking](../forge/references/principles/foundational-thinking.md) principle).
+Use the [Forge plan step](../forge/SKILL.md#required-workflow) to choose one PR, a dependent stack or independent PRs. Sequence riskiest-unknown-first. Scaffold and verification come before features (the [foundational-thinking](../forge/references/principles/foundational-thinking.md) principle).
 
 - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
 - For one-way-door design decisions, run the [architect](../architect/SKILL.md) skill (it runs [arena](../arena/SKILL.md)). Skip it for mechanical work whose shape is already concrete.
-- Decide what fans out. Parallelize only across seams. Give each worker a disjoint write scope, or sequence overlapping edits in the starting checkout. Separate child checkouts require an explicit user request for separate checkouts (the [separate-before-serializing-shared-state](../forge/references/principles/separate-before-serializing-shared-state.md) principle). Don't over-fan. Use the configured model role and supported host options, following Forge’s Delegation and models section.
+- Decide what fans out. Parallelize only across seams. Give each worker a disjoint write scope, or sequence overlapping edits in the starting checkout. Separate child checkouts require an explicit user request for separate checkouts (the [separate-before-serializing-shared-state](../forge/references/principles/separate-before-serializing-shared-state.md) principle). Don't over-fan.
 - Write the designed phase list down. That list is what the human reviews.
 
 For an implementation request, execute the design. For a plan-only request, stop at the proposed workflow. Add its steps to the todolist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline. Weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.

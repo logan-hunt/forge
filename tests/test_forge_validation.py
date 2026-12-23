@@ -20,7 +20,7 @@ class ValidationTests(unittest.TestCase):
         self.skill = self.root / 'skills/example/SKILL.md'
         self.skill.parent.mkdir(parents=True)
         self.skill.write_text('---\nname: example\ndescription: Describe this capability.\n---\n# Example\n')
-        (self.root / 'models.json').write_text(json.dumps({'roles': {}}))
+        (self.root / 'models.json').write_bytes((PACKAGE / 'models.json').read_bytes())
 
     def failures(self):
         return validator.check(self.root)[1]
@@ -44,8 +44,33 @@ class ValidationTests(unittest.TestCase):
                 self.assertTrue(self.failures())
 
     def test_folded_descriptions_and_supported_host_extensions_are_accepted(self):
+        policy = self.skill.parent / 'agents/openai.yaml'
+        policy.parent.mkdir()
+        policy.write_text('policy:\n  allow_implicit_invocation: false\n')
         self.skill.write_text('---\nname: example\ndescription: >\n  Describe the capability\n  and when it applies.\ndisable-model-invocation: true\nuser-invocable: true\n---\n# Example\n')
         self.assertEqual(self.failures(), [])
+
+    def test_claude_and_codex_invocation_settings_must_agree(self):
+        policy = self.skill.parent / 'agents/openai.yaml'
+        policy.parent.mkdir()
+        user_only = '---\nname: example\ndescription: A capability.\ndisable-model-invocation: true\n---\n# Example\n'
+        auto = '---\nname: example\ndescription: A capability.\n---\n# Example\n'
+        cases = (
+            (user_only, None, False),
+            (user_only, 'policy:\n  allow_implicit_invocation: true\n', False),
+            (user_only, 'policy:\n  allow_implicit_invocation: false\n', True),
+            (auto, 'policy:\n  allow_implicit_invocation: false\n', False),
+            (auto, 'interface:\n  display_name: Example\n', True),
+            (auto, None, True),
+        )
+        for skill, codex_policy, agrees in cases:
+            with self.subTest(skill=skill, codex_policy=codex_policy):
+                self.skill.write_text(skill)
+                if codex_policy is None:
+                    policy.unlink(missing_ok=True)
+                else:
+                    policy.write_text(codex_policy)
+                self.assertEqual(self.failures() == [], agrees)
 
     def test_yaml_object_constructors_are_not_executed(self):
         marker = self.root / 'unexpected'
@@ -56,9 +81,9 @@ class ValidationTests(unittest.TestCase):
     def test_invocation_policy_must_be_a_boolean(self):
         policy = self.skill.parent / 'agents/openai.yaml'
         policy.parent.mkdir()
-        policy.write_text('policy:\n  allow_implicit_invocation: "false"\n')
+        policy.write_text('policy:\n  allow_implicit_invocation: "true"\n')
         self.assertTrue(self.failures())
-        policy.write_text('policy:\n  allow_implicit_invocation: false\n')
+        policy.write_text('policy:\n  allow_implicit_invocation: true\n')
         self.assertEqual(self.failures(), [])
 
     def test_links_check_files_and_heading_anchors(self):

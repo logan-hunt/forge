@@ -82,34 +82,25 @@ def validate_config(config):
     for role, target in roles.items():
         if role not in known:
             raise ValueError(f'Unknown Forge role: {role}')
+        if known[role]['selection'] == 'single' and isinstance(target, list):
+            raise ValueError(f'{role} requires a single target or null')
         validate_target(target)
 
 
-RENAMED_ROLES = {
-    'interrogate reviewers': 'adversarial-review reviewers',
-    'reflect tooling': 'retro tooling',
-    'reflect judgment': 'retro judgment',
-}
-
-
-def settings_with_current_roles(settings):
-    roles = settings.get('roles')
-    if isinstance(roles, dict) and RENAMED_ROLES.keys() & roles.keys():
-        roles = roles.copy()
-        for legacy, role in RENAMED_ROLES.items():
-            if legacy in roles:
-                roles.setdefault(role, roles.pop(legacy))
-        settings = {**settings, 'roles': roles}
-    validate_config(settings)
-    return settings
-
-
 def load_config(home, project):
-    result = {'defaultMode': 'standard', 'ponytail': 'full', 'roles': read_json(PACKAGE / 'models.json')['roles']}
+    definitions = read_json(PACKAGE / 'models.json')['roles']
+    result = {'defaultMode': 'standard', 'ponytail': 'full'}
+    roles = dict.fromkeys(definitions)
     for scope in ('user', 'project'):
-        settings = settings_with_current_roles(read_json(config_path(scope, home, project)))
-        result = {**result, **settings, 'roles': {**result['roles'], **settings.get('roles', {})}}
-    return result
+        path = config_path(scope, home, project)
+        try:
+            settings = read_json(path)
+            validate_config(settings)
+        except ValueError as error:
+            raise ValueError(f'{path}: {error}') from error
+        result.update(settings)
+        roles.update(settings.get('roles', {}))
+    return {**result, 'roles': roles, 'roleDefinitions': definitions}
 
 
 def write_json(path, value):
@@ -131,12 +122,11 @@ def write_json(path, value):
 
 def update_config(path, changes, home, apply=False):
     stored = read_json(path)
-    current = settings_with_current_roles(stored)
-    changes = settings_with_current_roles(changes)
-    desired = {**current, **changes}
-    roles = {**current.get('roles', {}), **changes.get('roles', {})}
-    if roles:
-        desired['roles'] = roles
+    validate_config(stored)
+    validate_config(changes)
+    desired = {**stored, **changes}
+    if 'roles' in changes:
+        desired['roles'] = {**stored.get('roles', {}), **changes['roles']}
     if desired == stored:
         return False
     print(f'{"UPDATE" if apply else "WOULD UPDATE"} {path}')

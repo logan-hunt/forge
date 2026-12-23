@@ -1,6 +1,6 @@
 # Browser work
 
-Follow the active host's required browser route. Otherwise use an available browser or the project's existing automation according to the task. Reuse project-owned sign-in and verification instructions rather than assuming a particular application or authentication service.
+Follow the active host's required browser route. See the [active harness guide](harness/README.md) for Forge-specific integrations. Otherwise use an available browser or the project's existing automation according to the task. Reuse project-owned sign-in and verification instructions rather than assuming a particular application or authentication service.
 
 Preserve existing profiles and session ownership. Never terminate another task's session to clear a lock. Use authenticated sessions when available. Request sign-in through the host's supported mechanism when needed. Never ask for passwords in conversation or print credentials, cookies or session tokens.
 

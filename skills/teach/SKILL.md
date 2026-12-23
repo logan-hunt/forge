@@ -1,7 +1,7 @@
 ---
 name: teach
 description: Teach the user a new skill or concept over several sessions, with the current directory as a stateful teaching workspace. Use for /teach. To explain how code works, use how.
-disable-model-invocation: true
+disable-model-invocation: false
 argument-hint: "What would you like to learn about?"
 ---
 

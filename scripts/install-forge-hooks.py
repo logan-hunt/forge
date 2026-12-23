@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preview, install or remove the Forge hook (Forge mode and Ponytail level) for Claude Code and Codex."""
+"""Preview, install or remove the Forge hook for Claude Code, Codex, Cursor and Antigravity."""
 import argparse
 import copy
 import json
@@ -10,37 +10,47 @@ import shutil
 import sys
 
 from forge_config import (MODES, PONYTAIL_LEVELS, config_path, new_backup_folder, project_root, read_json,
-                          settings_with_current_roles, write_json)
+                          validate_config, write_json)
 
 EVENTS = ('SessionStart', 'UserPromptSubmit', 'SubagentStart')
 # Claude Code names its edit tools; Codex reports every file edit as apply_patch.
 EDIT_TOOLS = 'Edit|Write|NotebookEdit|apply_patch'
 TIMEOUT_SECONDS = 10
-HOSTS = {'Claude Code': '.claude/settings.json', 'Codex': '.codex/hooks.json'}
+HOSTS = {'Claude Code': '.claude/settings.json', 'Codex': '.codex/hooks.json', 'Cursor': '.cursor/hooks.json',
+         'Antigravity': '.gemini/config/hooks.json'}
 HOOK_SCRIPT = 'hooks/forge-mode.py'
 SCRIPTS = {event: HOOK_SCRIPT for event in (*EVENTS, 'PreToolUse')}
 MATCHERS = {'PreToolUse': EDIT_TOOLS}
+CURSOR_MATCHERS = {'preToolUse': '^(Write|Task|Subagent)$', 'postToolUse': '^(Read|Shell)$'}
+ANTIGRAVITY_MATCHERS = {'PreToolUse': 'write_file|edit_file', 'PostToolUse': 'read_file|run_command'}
 
 
-def hook_command(interpreter, script, env):
-    words = [interpreter, str(script)]
+def hook_command(interpreter, script, env, arguments=()):
+    words = [interpreter, str(script), *arguments]
     if env:
         words = ['/usr/bin/env', *(f'{name}={value}' for name, value in env.items()), *words]
     return shlex.join(words)
 
 
-def hook_group(command, matcher=None):
-    group = {'hooks': [{'type': 'command', 'command': command, 'timeout': TIMEOUT_SECONDS}]}
-    return {'matcher': matcher, **group} if matcher else group
+def hook_entry(command, matcher, flat):
+    handler = {'type': 'command', 'command': command, 'timeout': TIMEOUT_SECONDS}
+    entry = handler if flat else {'hooks': [handler]}
+    return {'matcher': matcher, **entry} if matcher else entry
 
 
-def owned_command_environment(handler, scripts):
-    if not isinstance(handler, dict) or handler.get('type') != 'command':
+def owned_command_environment(handler, scripts, host_argument=None):
+    default_type = 'command' if host_argument else None
+    if not isinstance(handler, dict) or handler.get('type', default_type) != 'command':
         return None
     try:
         words = shlex.split(str(handler.get('command', '')))
     except ValueError:
         return None
+
+    if host_argument:
+        if words[-1:] != [host_argument]:
+            return None
+        words.pop()
 
     environment = {}
     if words and words[0] in ('env', '/usr/bin/env'):
@@ -58,26 +68,29 @@ def owned_command_environment(handler, scripts):
     return None
 
 
-def is_owned_handler(handler, scripts):
-    return owned_command_environment(handler, scripts) is not None
+def is_owned_handler(handler, scripts, host_argument=None):
+    return owned_command_environment(handler, scripts, host_argument) is not None
 
 
-def without_owned_handlers(group, scripts):
+def without_owned_handlers(group, scripts, flat, host_argument=None):
     """Split a hook group into its remainder without our handlers (None when nothing is left) and whether it held ours."""
+    if flat:
+        return (None, True) if is_owned_handler(group, scripts, host_argument) else (group, False)
+
     handlers = group.get('hooks') if isinstance(group, dict) else None
-    if not isinstance(handlers, list) or not any(is_owned_handler(handler, scripts) for handler in handlers):
+    if not isinstance(handlers, list) or not any(is_owned_handler(handler, scripts, host_argument) for handler in handlers):
         return group, False
 
-    others = [handler for handler in handlers if not is_owned_handler(handler, scripts)]
+    others = [handler for handler in handlers if not is_owned_handler(handler, scripts, host_argument)]
     return ({**group, 'hooks': others} if others else None), True
 
 
-def with_hooks(settings, commands, scripts, install, matchers):
+def with_hooks(settings, commands, scripts, install, matchers, flat=False, host_argument=None):
     """Return a copy of settings with our handlers replaced in place, appended, or removed.
 
     `commands` maps each event to the command to install; `scripts` holds the absolute script paths we execute,
-    so another checkout's copy of the same hooks is left alone. `matchers` limits an event's
-    handler to the tools it names.
+    so another checkout's copy of the same hooks is left alone. Cursor uses flat handlers.
+    `host_argument` is the word that ends our command on hosts that need one.
     """
     updated = copy.deepcopy(settings)
     hooks = updated.get('hooks', {})
@@ -92,14 +105,14 @@ def with_hooks(settings, commands, scripts, install, matchers):
         kept = []
         replaced = False
         for group in groups:
-            remainder, held_ours = without_owned_handlers(group, scripts)
+            remainder, held_ours = without_owned_handlers(group, scripts, flat, host_argument)
             if remainder is not None:
                 kept.append(remainder)
             elif install and held_ours and not replaced:
-                kept.append(hook_group(command, matchers.get(event)))
+                kept.append(hook_entry(command, matchers.get(event), flat))
                 replaced = True
         if install and not replaced:
-            kept.append(hook_group(command, matchers.get(event)))
+            kept.append(hook_entry(command, matchers.get(event), flat))
 
         if kept:
             hooks[event] = kept
@@ -108,6 +121,20 @@ def with_hooks(settings, commands, scripts, install, matchers):
 
     if hooks or 'hooks' in settings:
         updated['hooks'] = hooks
+    return updated
+
+
+def with_antigravity_hooks(settings, command, scripts, install):
+    """Return a copy of settings with our handlers added to, or removed from, the hook named `forge`."""
+    named = {'hooks': settings.get('forge', {})}
+    session_events = dict.fromkeys(('SessionStart', 'PreInvocation'))
+    for matchers, flat in ((session_events, True), (ANTIGRAVITY_MATCHERS, False)):
+        commands = dict.fromkeys(matchers, command)
+        named = with_hooks(named, commands, scripts, install, matchers, flat, host_argument='antigravity')
+
+    updated = {**settings, 'forge': named['hooks']}
+    if not set(named['hooks']) - {'enabled'}:
+        del updated['forge']
     return updated
 
 
@@ -121,11 +148,25 @@ def planned_changes(source, home, python, install, settings, project=None, hosts
         path = (project or home) / relative_path
         if project and host == 'Claude Code':
             path = project / '.claude/settings.local.json'
+        if project and host == 'Antigravity':
+            path = project / '.agents/hooks.json'
         try:
             current = read_json(path)
-            env = {'CLAUDE_PROJECT_DIR': str(project)} if project else {}
-            commands = {event: hook_command(python, source / script, env) for event, script in SCRIPTS.items()}
-            desired = with_hooks(current, commands, scripts, install, MATCHERS)
+            if host == 'Cursor':
+                if 'version' in current and (type(current['version']) is not int or current['version'] != 1):
+                    raise ValueError('Expected Cursor hooks version 1')
+                command = hook_command(python, source / HOOK_SCRIPT, {}, ('cursor',))
+                commands = dict.fromkeys(('sessionStart', 'beforeSubmitPrompt', *CURSOR_MATCHERS), command)
+                desired = with_hooks(current, commands, scripts, install, CURSOR_MATCHERS, flat=True, host_argument='cursor')
+                if install and 'version' not in desired:
+                    desired = {'version': 1, **desired}
+            elif host == 'Antigravity':
+                command = hook_command(python, source / HOOK_SCRIPT, {}, ('antigravity',))
+                desired = with_antigravity_hooks(current, command, scripts, install)
+            else:
+                env = {'CLAUDE_PROJECT_DIR': str(project)} if project else {}
+                commands = {event: hook_command(python, source / script, env) for event, script in SCRIPTS.items()}
+                desired = with_hooks(current, commands, scripts, install, MATCHERS)
         except ValueError as error:
             raise ValueError(f'{host} {path}: {error}') from error
         if desired != current:
@@ -133,7 +174,8 @@ def planned_changes(source, home, python, install, settings, project=None, hosts
 
     if settings:
         path = config_path('project' if project else 'user', home, project)
-        current = settings_with_current_roles(read_json(path))
+        current = read_json(path)
+        validate_config(current)
         desired = {**current, **settings}
         if desired != current:
             described = ', '.join(f'{key} {value}' for key, value in settings.items())
@@ -190,7 +232,7 @@ def main():
     parser.add_argument('--ponytail', choices=PONYTAIL_LEVELS, help='the Ponytail level new sessions start at')
     parser.add_argument('--scope', choices=('user', 'project'), default='user')
     parser.add_argument('--project', type=Path, default=Path.cwd())
-    parser.add_argument('--host', action='append', choices=sorted(HOSTS), help='repeat to select hosts; default: both')
+    parser.add_argument('--host', action='append', choices=sorted(HOSTS), help='repeat to select hosts; default: all')
     parser.add_argument('--home', type=Path, default=Path.home())
     parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument('--python', default=shutil.which('python3') or sys.executable)

@@ -1,6 +1,7 @@
 ---
 name: wizard
 description: Generate an interactive bash wizard that walks a human through steps only they can perform. Use to provision infrastructure, set up credentials or CI secrets, walk an unfamiliar third-party dashboard, or run a one-off migration or cutover. Do not use for steps the agent can perform itself.
+disable-model-invocation: true
 ---
 
 # Wizard

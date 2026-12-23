@@ -1,6 +1,7 @@
 ---
 name: domain-modeling
 description: Build and sharpen a project's domain model. Use when the user discusses codebase terminology, writes or edits a GLOSSARY.md, or records or edits an ADR.
+disable-model-invocation: true
 ---
 
 # Domain modeling
@@ -43,7 +44,7 @@ Create files only when you have something to write. Create `GLOSSARY.md` when th
 
 ## When to write
 
-- The user invoked [grill-with-docs](../grill-with-docs/SKILL.md), [triage](../triage/SKILL.md), [wayfinder](../wayfinder/SKILL.md) or [improve-codebase-architecture](../improve-codebase-architecture/SKILL.md): write each entry at the moment the term or decision is resolved. Do not collect entries for later.
+- Record settled terms and decisions inline when the user requests those records during [/grill-me](../grill-me/SKILL.md), or invokes [/track-decisions](../track-decisions/SKILL.md) or [/refine-architecture](../refine-architecture/SKILL.md).
 - In all other cases: propose the entry in the conversation and write it after the user agrees.
 
 This permission covers `GLOSSARY.md`, `GLOSSARY-MAP.md` and ADR files only. Leave the files uncommitted. Publication follows [Forge policy](../../docs/policy.md#publication-and-existing-prs).

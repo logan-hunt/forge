@@ -3,7 +3,7 @@
 Own the exit condition and drive the authorized task to it.
 
 1. State a checkable predicate before starting: the original repro passes, all named migration callers move, or the agreed performance target holds. A merge predicate requires explicit merge authorization.
-2. Use the host's task lifecycle and event notifications for delegated or externally waiting work. T3 tasks follow their returned next instructions. PRs use native monitoring. Do not invent a polling loop to imitate another harness.
+2. Use host completion notifications for delegated or externally waiting work. For PRs, follow [PR monitoring](pr-monitoring.md).
 3. Each iteration makes the smallest evidence-supported change, verifies it, and checkpoints useful progress locally. Revert only your unsuccessful experiment, never unrelated work. Initial publication and existing-PR updates follow opening-a-pr.md.
 4. Fix supporting issues within the authorized scope. Record unrelated bugs and broken skills as proposals. Do not create extra PRs, backlog tickets or durable instruction edits on your own. Team-chat reads and sends remain explicit-request-only.
 5. Maintain a useful decision trail. State new evidence, action and result, not every tool call.

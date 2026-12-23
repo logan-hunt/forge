@@ -91,7 +91,7 @@ Inspect the resulting stack and parent-relative diff. Revalidate affected descen
 
 ## Submit the authorized scope
 
-In T3, follow the [host PR lifecycle](../../docs/harness/t3.md#pr-lifecycle) during submission.
+Follow the [active harness guide](../../docs/harness/README.md) for PR linking. Use [PR monitoring](../forge/playbooks/pr-monitoring.md) when the task calls for it.
 
 Verify the intended ancestry and submission scope with a dry run before pushing:
 

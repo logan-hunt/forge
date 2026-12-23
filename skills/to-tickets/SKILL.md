@@ -6,9 +6,11 @@ disable-model-invocation: true
 
 # To tickets
 
+Run this skill only when the user explicitly invokes it. If a search or another skill led you here without that, stop and ask the user first.
+
 Break a plan, a spec or a conversation into a set of **tickets**. Each ticket is a tracer-bullet vertical slice. Each ticket declares the tickets that **block** it.
 
-Find the tracker and the triage roles with the [issue tracker reference](../forge/references/issue-tracker.md).
+Find the destination and check for existing issues using the [issue tracker reference](../forge/references/issue-tracker.md).
 
 ## Process
 
@@ -17,6 +19,8 @@ Find the tracker and the triage roles with the [issue tracker reference](../forg
 Work from what is already in the conversation. If the user passes a reference, such as a spec path, a saved Forge plan, an issue number or a URL, fetch it. Read its full body and comments.
 
 When the source is a saved Forge plan, each unit under "Implementation and proof" is a candidate ticket. Its dependency is a blocking edge, and its success check is the ticket's proof.
+
+When the source is an existing ticket, first check it against [Right size](../forge/references/break-down-work.md#right-size). If it already fits, tell the user and stop. Otherwise, its slices become its sub-issues.
 
 ### 2. Explore the codebase
 
@@ -32,10 +36,13 @@ Break the work into tracer-bullet tickets.
 
 - Each slice cuts a narrow but complete path through every layer (schema, API, UI, tests). It is vertical. It is not a horizontal slice of one layer.
 - A completed slice can be demonstrated or verified by itself.
-- Each slice fits in a single fresh context window.
+- Each slice fits in a single fresh context window and one PR. Aim for about 500 changed lines or fewer, excluding tests and generated files. Do not split a slice that already fits.
+- A new surface with several parallel parts, such as header actions or form fields, starts with a walking skeleton: the container with zero parts, then one part with its service layer per ticket.
 - Prefactoring comes first.
 
 </vertical-slice-rules>
+
+When a ticket is too large or the split is not obvious, read [Break down work](../forge/references/break-down-work.md) and apply its splitting patterns in order.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
@@ -66,12 +73,12 @@ Iterate until the user approves the set.
 
 ### 5. Publish the tickets
 
-Before you publish, search the tracker for an existing issue that already owns each outcome. Reuse that issue. Do not create a duplicate.
+Ask the user which tickets to create or update at the confirmed destination.
 
-Publish the approved tickets. The tickets are the same on every tracker. Only the form of the blocking edges changes.
+Reuse existing issues for the slices they cover. Apply agreed updates and create tickets for the remaining slices. The tickets are the same on every tracker. Only the form of the blocking edges changes.
 
-- **Local Markdown.** Write one file for each ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`. Number from `01` in dependency order, blockers first. Use the local ticket template.
-- **A real tracker.** Publish one issue for each ticket in dependency order, blockers first, so that each blocking edge can reference a real identifier. Use the tracker's native blocking relation where it has one. Otherwise list the blockers under "Blocked by". If the source was an existing issue, make each ticket its sub-issue. Apply the `ready-for-agent` triage role unless the user says otherwise.
+- **Local Markdown.** Write one file for each ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`. Keep existing ticket numbers. Assign unused numbers to new slices in dependency order, starting at `01` for a new set. Use the local ticket template.
+- **A real tracker.** Publish missing issues in dependency order, blockers first, so that each blocking edge can reference a real identifier. Use the tracker's native blocking relation where it has one. Otherwise list the blockers under "Blocked by". If the source was an existing issue, make each ticket its sub-issue. Apply the project’s `ready-for-agent` status unless the user says otherwise.
 
 Do not close or modify a parent issue.
 
@@ -119,4 +126,4 @@ The observable check that shows this slice works, such as a test at an agreed se
 
 In both forms, do not include specific file paths or code snippets. They become outdated quickly. Exception: a prototype snippet that encodes a decision more precisely than prose, such as a state machine, a reducer, a schema or a type shape. Include only the parts that carry the decision, and note that it came from a prototype.
 
-To build the tickets, use [implement-spec](../implement-spec/SKILL.md).
+Use `/forge <ticket>` for one ticket or `/forge implement <spec> and its child tickets` for the graph.

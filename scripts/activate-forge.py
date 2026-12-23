@@ -6,44 +6,6 @@ from pathlib import Path
 from forge_config import project_root
 
 HOSTS = ('agents', 'claude', 'cursor')
-RETIRED_SKILLS = (
-    'figure-it-out',
-    'in-your-own-words',
-    'interrogate',
-    'ketchup',
-    'no-comments',
-    'recall',
-    'reflect',
-    'sharpen',
-    'statechart',
-    'typescript-best-practices',
-    'unslop',
-    'git-prune',
-    'principle-attack-the-premise',
-    'principle-boundary-discipline',
-    'principle-build-the-lever',
-    'principle-encode-lessons-in-structure',
-    'principle-exhaust-the-design-space',
-    'principle-experience-first',
-    'principle-explain-the-number',
-    'principle-fix-root-causes',
-    'principle-foundational-thinking',
-    'principle-guard-the-context-window',
-    'principle-laziness-protocol',
-    'principle-make-operations-idempotent',
-    'principle-migrate-callers-then-delete-legacy-apis',
-    'principle-minimize-reader-load',
-    'principle-model-the-domain',
-    'principle-outcome-oriented-execution',
-    'principle-prove-it-works',
-    'principle-redesign-from-first-principles',
-    'principle-separate-before-serializing-shared-state',
-    'principle-sequence-verifiable-units',
-    'principle-subtract-before-you-add',
-    'principle-test-behavior-not-implementation',
-    'principle-type-system-discipline',
-    'technical-writing',
-)
 
 
 def planned_links(source, root, hosts=HOSTS):
@@ -58,11 +20,15 @@ def points_directly_to(link, target):
     return link.readlink() in (target, Path(os.path.relpath(target, link.parent)))
 
 
+def is_stale_link(link, target):
+    return points_directly_to(link, target) and not (target / 'SKILL.md').is_file()
+
+
 def resolves_to(link, target):
     return link.is_symlink() and link.resolve() == target.resolve()
 
 
-def inspect_links(links, root, remove=False, matches=resolves_to):
+def inspect_links(links, root, remove=False):
     changes = []
     for link, target in links:
         for parent in link.parents:
@@ -71,9 +37,9 @@ def inspect_links(links, root, remove=False, matches=resolves_to):
             if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
                 raise ValueError(f'Preserve existing parent; not an owned directory: {parent}')
         if remove:
-            if matches(link, target):
+            if resolves_to(link, target):
                 changes.append((link, target))
-        elif not matches(link, target):
+        elif not resolves_to(link, target):
             if link.exists() or link.is_symlink():
                 raise ValueError(f'Collision; preserve existing asset: {link}')
             changes.append((link, target))
@@ -85,28 +51,42 @@ def activate(source, root, apply=False, remove=False, hosts=HOSTS):
     if not (source / 'skills/forge/SKILL.md').is_file():
         raise ValueError('Source must be the Forge package root')
     links = planned_links(source, root, hosts)
-    retired = [(root / f'.{host}/skills' / name, source / 'skills' / name)
-               for name in RETIRED_SKILLS if not (source / 'skills' / name / 'SKILL.md').is_file()
-               for host in hosts]
-    retirements = inspect_links(retired, root, remove=True, matches=points_directly_to)
-    removals = []
-    additions = []
-    if remove:
-        removals = inspect_links(links, root, remove=True)
-    else:
-        additions = inspect_links(links, root)
+    claude = root / '.claude/skills'
+    bundle = (claude / 'forge-plugin', source)
+    legacy = []
+    if 'claude' in hosts and (source / '.claude-plugin/plugin.json').is_file():
+        other_roots = [(root / f'.{host}/skills').resolve() for host in ('agents', 'cursor')]
+        if remove:
+            links.append(bundle)
+        elif claude.resolve() not in other_roots:
+            legacy = [entry for entry in links if entry[0].parent == claude]
+            inspect_links([(link, target) for link, target in legacy if link.is_symlink()], root)
+            links = [entry for entry in links if entry[0].parent != claude]
+            links.append(bundle)
 
-    for changes, matches in ((retirements, points_directly_to), (removals, resolves_to)):
-        for link, target in changes:
-            print(f'REMOVE{"" if apply else " (preview)"} {link} -> {target}')
-            if apply and matches(link, target):
-                link.unlink()
+    removals = inspect_links(links if remove else legacy, root, remove=True)
+    additions = [] if remove else inspect_links(links, root)
+
+    retirements = []
+    for host in hosts:
+        directory = root / f'.{host}/skills'
+        if directory.is_dir():
+            for link in sorted(directory.iterdir()):
+                target = source / 'skills' / link.name
+                if is_stale_link(link, target):
+                    retirements.append((link, target))
 
     for link, target in additions:
         print(f'LINK{"" if apply else " (preview)"} {link} -> {target}')
         if apply:
             link.parent.mkdir(parents=True, exist_ok=True)
             link.symlink_to(os.path.relpath(target, link.parent))
+
+    for changes, matches in ((retirements, is_stale_link), (removals, resolves_to)):
+        for link, target in changes:
+            print(f'REMOVE{"" if apply else " (preview)"} {link} -> {target}')
+            if apply and matches(link, target):
+                link.unlink()
     return retirements + removals + additions
 
 
@@ -122,7 +102,9 @@ def main():
     args = parser.parse_args()
     try:
         root = args.home if args.scope == 'user' else project_root(args.project)
-        activate(args.source.resolve(), root.resolve(), args.apply, args.remove, args.host or HOSTS)
+        hosts = args.host or HOSTS
+        source = args.source.resolve()
+        activate(source, root.resolve(), args.apply, args.remove, hosts)
     except (OSError, ValueError) as error:
         parser.exit(1, f'{error}\n')
 

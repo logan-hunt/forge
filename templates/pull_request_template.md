@@ -7,7 +7,10 @@ Completes REPLACE_WITH_REQUIRED_LINEAR_ID
 
 ## Change diagram
 
-<!-- Add a small Mermaid sequence or before/after diagram showing this PR's change. Confirm it renders on GitHub. -->
+<!--
+Optional. Add a small Mermaid diagram only when this PR changes state, data flow, or architecture. Examples: a new sequence between services, a changed state machine, or data that moves on a different path. Show before and after when a path changes. Confirm that the diagram renders on GitHub.
+Otherwise, remove this entire section. Examples: presentation-only UI or style changes, copy, dependency updates, docs, and refactors, file moves or config changes that keep the same state, data flow, and architecture.
+-->
 
 ## Validation
 

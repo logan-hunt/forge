@@ -84,9 +84,9 @@ SOFTWARE.
 ------------------------------------------------------------------------
 mattpocock/skills (abeeaf9)
 https://github.com/mattpocock/skills
-Forge adapted these skills from this project: domain-modeling, grilling, grill-with-docs, to-spec, to-tickets,
-implement-spec, wayfinder, triage, tdd, improve-codebase-architecture, wizard (including template.sh, changed
-only to pass shellcheck), teach, to-questionnaire and handoff. The Deep Modules principle, the issue tracker reference, the
+Forge adapted these skills from this project: domain-modeling, grill-me (from grilling), to-spec, to-tickets,
+track-decisions (from wayfinder), tdd, refine-architecture (from improve-codebase-architecture), wizard (including template.sh, changed
+only to pass shellcheck), teach and handoff. The Deep Modules principle, the issue tracker reference, the
 environment lens in skills/retro, the merge-danger guidance for pull request descriptions and the glossary wording
 in skills/bro also adapt its text.
 

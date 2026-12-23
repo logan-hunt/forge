@@ -4,7 +4,7 @@ description: Sketch types, signatures, and module structure before code, then st
   in the loop while implementation fills in. Use for /architect, 'architect this',
   'design this', or non-trivial work where jumping to code would lock in the wrong
   shape.
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Architect
@@ -31,7 +31,7 @@ Skip Phase A only when the work is genuinely greenfield with no surrounding syst
 
 Run the [arena](../arena/SKILL.md) skill with the design-sketch task and the Phase A grounding artifacts. Pass `references/runner-prompt.md` as each runner's prompt.
 
-Resolve the `architect runners` panel through [Forge setup](../forge-setup/SKILL.md), using Arena’s host capability and provider-diversity rules.
+Resolve the `candidates` panel through [Forge setup](../forge-setup/SKILL.md), using Arena’s host capability and provider-diversity rules.
 
 Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the [exhaust-the-design-space](../forge/references/principles/exhaust-the-design-space.md) principle made concrete. Whole-shape alternatives, not point fixes inside one shape.
 

@@ -14,7 +14,7 @@ Invoke when the user says "retro", "/retro" or "reflect". Skip when the conversa
 
 ## 1. Locate the active transcript
 
-Locate the active conversation through the host’s thread API or native transcript metadata. Verify the opening prompt and workspace. Do not scan unrelated projects. Read Codex/Claude native records in their actual formats. If no reliable path is available, use a bounded digest and report the limitation.
+Locate the active conversation through the host's thread reader or native transcript metadata. See the [active harness guide](../../docs/harness/README.md) for Forge-specific sources. Verify the opening prompt and workspace. Keep the search within scope. If no reliable record is available, use a bounded digest and report the limitation.
 
 
 ## 2. Spawn three reviewers in parallel
@@ -25,15 +25,15 @@ Resolve the relevant role through [Forge setup](../forge-setup/SKILL.md) and fol
 
 | Lens | Configured role | Prompt template |
 |---|---|---|
-| Judgment | `retro judgment` | `references/judgment-reviewer.md` |
-| Tooling | `retro tooling` | `references/tooling-reviewer.md` |
-| Divergent | `retro judgment` | `references/divergent-reviewer.md` |
+| Judgment | `retro` | `references/judgment-reviewer.md` |
+| Tooling | `research` | `references/tooling-reviewer.md` |
+| Divergent | `retro` | `references/divergent-reviewer.md` |
 
 Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in the delegation result.
 
 ## 3. Synthesize
 
-Use the `retro judgment` role for synthesis through the active host. It spot-checks citations without changing any source. Pass `references/synthesizer.md` and the reviewers’ full outputs. It returns Accepted / Rejected / Backlog proposals.
+Use the `retro` role for synthesis through the active host. It spot-checks citations without changing any source. Pass `references/synthesizer.md` and the reviewers’ full outputs. It returns Accepted / Rejected / Backlog proposals.
 
 ## 4. Structural enforcement check
 

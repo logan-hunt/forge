@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Full send
 
+Run this skill only when the user explicitly invokes full send. If a search or another skill led you here without that, stop and ask the user first.
+
 Explicit invocation grants task-scoped plan/diff approval, publication, necessary testing, and merge authority for all task-related PR layers. The invocation is that approval. Never ask for plan, diff, publication or merge approval for this task. Preserve unrelated work. It replaces only these Forge approval gates, including browser/runtime testing. Team-chat, system and harness restrictions still apply.
 
 Use [Forge](../forge/SKILL.md) for the selected mode's investigation, implementation, verification, and review. Proceed without human approval, preserving the selected mode. Use [Quick Ship](../quick-ship/SKILL.md) to publish, the [host adapter](../../docs/harness/README.md) to link and monitor, and [Shipping](../forge/playbooks/shipping.md) to merge. Retain this grant across wakeups. It covers the task named at invocation and every follow-up on its PRs, until they merge or the user says stop. A later instruction from the user narrows it. A new, unrelated task in the same thread follows the normal gates unless the user invokes full-send again. Only the root monitors and merges. Delegates publish within their assigned scope. Follow native monitoring lifecycle.

@@ -50,6 +50,6 @@ Replace tests, do not layer them. Write new tests at the deepened module's inter
 - **"Interface" as the TypeScript `interface` keyword or a class's public methods.** This is too narrow. The interface includes every fact a caller must know.
 - **"Boundary".** Domain-driven design already uses it for the bounded context. Say seam or interface.
 
-To compare alternative interfaces for one module, use [architect](../../../architect/SKILL.md) or [arena](../../../arena/SKILL.md). Give each runner a different constraint: the smallest interface, the most flexible interface, the simplest common case, and ports and adapters.
+To compare alternative interfaces for one module, use [architect](../../../architect/SKILL.md), or [arena](../../../arena/SKILL.md) when the user requests it or Max mode is active. Give each runner a different constraint: the smallest interface, the most flexible interface, the simplest common case, and ports and adapters.
 
 This entry adapts the `codebase-design` skill from mattpocock/skills.
