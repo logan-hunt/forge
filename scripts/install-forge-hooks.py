@@ -106,7 +106,7 @@ def with_hooks(settings, commands, scripts, install, matchers, flat=False, host_
         replaced = False
         for group in groups:
             remainder, held_ours = without_owned_handlers(group, scripts, flat, host_argument)
-            if remainder is not None:
+            if remainder is not None or not held_ours:
                 kept.append(remainder)
             elif install and held_ours and not replaced:
                 kept.append(hook_entry(command, matchers.get(event), flat))
@@ -126,11 +126,15 @@ def with_hooks(settings, commands, scripts, install, matchers, flat=False, host_
 
 def with_antigravity_hooks(settings, command, scripts, install):
     """Return a copy of settings with our handlers added to, or removed from, the hook named `forge`."""
-    named = {'hooks': settings.get('forge', {})}
+    original = settings.get('forge', {})
+    named = {'hooks': original}
     session_events = dict.fromkeys(('SessionStart', 'PreInvocation'))
     for matchers, flat in ((session_events, True), (ANTIGRAVITY_MATCHERS, False)):
         commands = dict.fromkeys(matchers, command)
         named = with_hooks(named, commands, scripts, install, matchers, flat, host_argument='antigravity')
+
+    if named['hooks'] == original:
+        return settings
 
     updated = {**settings, 'forge': named['hooks']}
     if not set(named['hooks']) - {'enabled'}:

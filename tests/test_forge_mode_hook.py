@@ -467,6 +467,25 @@ class InstallerTests(TemporaryHome):
         self.assertEqual(remaining.pop('PreToolUse')[0]['hooks'], [self.unrelated])
         self.assertEqual({'forge': remaining}, before)
 
+    def test_antigravity_removal_without_our_handler_changes_nothing(self):
+        self.antigravity.parent.mkdir(parents=True)
+        for forge in ({'enabled': False}, {'SessionStart': [{'command': 'echo keep'}, None]}):
+            with self.subTest(forge=forge):
+                before = json.dumps({'forge': forge})
+                self.antigravity.write_text(before)
+                self.assertEqual(self.run_installer(apply=True, install=False, hosts=['Antigravity']), [])
+                self.assertEqual(self.antigravity.read_text(), before)
+
+    def test_installed_antigravity_prompt_hook_applies_a_selector(self):
+        self.PYTHON = sys.executable
+        self.run_installer(apply=True, hosts=['Antigravity'])
+        [handler] = json.loads(self.antigravity.read_text())['forge']['PreInvocation']
+        payload = {'hookEventName': 'PreInvocation', 'conversationId': 'root', 'invocationNum': 0, 'lastUserInput': '/forge max'}
+        result = subprocess.run(shlex.split(handler['command']), input=json.dumps(payload), capture_output=True, text=True,
+                                env={**os.environ, 'HOME': str(self.home)}, check=True)
+        [step] = json.loads(result.stdout)['injectSteps']
+        self.assertIn('Forge mode: Max', step['systemMessage']['systemMessage'])
+
     def test_antigravity_hook_covers_each_event_and_tool_in_both_scopes(self):
         project = self.home / 'project'
         project.mkdir()
